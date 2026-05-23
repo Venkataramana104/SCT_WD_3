@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Tic Tac Toe Game</title>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tic Tac Toe</h1>
+      <div class="status" id="status">Player X Turn</div>
+      <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+      </div>
+
+      <div class="buttons">
+        <button id="reset">Reset Game</button>
+        <button id="mode">Vs Computer: OFF</button>
+      </div>
+    </div>
+
+    <script>
+      const cells = document.querySelectorAll(".cell");
+      const statusText = document.getElementById("status");
+      const resetBtn = document.getElementById("reset");
+      const modeBtn = document.getElementById("mode");
+
+      let board = ["", "", "", "", "", "", "", "", ""];
+      let currentPlayer = "X";
+      let running = true;
+      let vsComputer = false;
+
+      const winPatterns = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
+
+      // Add click event
+      cells.forEach((cell) => {
+        cell.addEventListener("click", cellClicked);
+      });
+
+      resetBtn.addEventListener("click", resetGame);
+
+      modeBtn.addEventListener("click", () => {
+        vsComputer = !vsComputer;
+
+        if (vsComputer) {
+          modeBtn.innerText = "Vs Computer: ON";
+        } else {
+          modeBtn.innerText = "Vs Computer: OFF";
+        }
+
+        resetGame();
+      });
+
+      // Handle cell click
+      function cellClicked() {
+        const index = this.dataset.index;
+
+        if (board[index] !== "" || !running) {
+          return;
+        }
+
+        updateCell(this, index);
+        checkWinner();
+
+        // Computer move
+        if (vsComputer && currentPlayer === "O" && running) {
+          setTimeout(computerMove, 500);
+        }
+      }
+
+      // Update board
+      function updateCell(cell, index) {
+        board[index] = currentPlayer;
+        cell.innerText = currentPlayer;
+      }
+
+      // Change player
+      function changePlayer() {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+        statusText.innerText = `Player ${currentPlayer} Turn`;
+      }
+
+      // Check winner
+      function checkWinner() {
+        let won = false;
+
+        for (let i = 0; i < winPatterns.length; i++) {
+          const pattern = winPatterns[i];
+
+          const a = board[pattern[0]];
+          const b = board[pattern[1]];
+          const c = board[pattern[2]];
+
+          if (a === "" || b === "" || c === "") {
+            continue;
+          }
+
+          if (a === b && b === c) {
+            won = true;
+            break;
+          }
+        }
+
+        if (won) {
+          statusText.innerText = `Player ${currentPlayer} Wins!`;
+          running = false;
+        } else if (!board.includes("")) {
+          statusText.innerText = "Game Draw!";
+          running = false;
+        } else {
+          changePlayer();
+        }
+      }
+
+      // Reset game
+      function resetGame() {
+        board = ["", "", "", "", "", "", "", "", ""];
+        currentPlayer = "X";
+        running = true;
+
+        statusText.innerText = "Player X Turn";
+
+        cells.forEach((cell) => {
+          cell.innerText = "";
+        });
+      }
+
+      // Computer move
+      function computerMove() {
+        let emptyCells = [];
+
+        board.forEach((cell, index) => {
+          if (cell === "") {
+            emptyCells.push(index);
+          }
+        });
+
+        if (emptyCells.length === 0) {
+          return;
+        }
+
+        let randomIndex =
+          emptyCells[Math.floor(Math.random() * emptyCells.length)];
+
+        board[randomIndex] = currentPlayer;
+
+        cells[randomIndex].innerText = currentPlayer;
+
+        checkWinner();
+      }
+    </script>
+  </body>
+</html>
